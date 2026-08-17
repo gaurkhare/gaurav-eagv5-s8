@@ -1,0 +1,25 @@
+{
+  "note": "Launch dates for every attention mechanism on the timeline. 'date_basis' states exactly what each date is a date OF, so every entry is re-derivable from its source.",
+  "verified_on": "2026-08-17",
+  "mechanisms": [
+    {"name": "Absolute learned positions", "date": "2017-05-08", "date_basis": "arXiv v1 submission", "source": "arXiv:1705.03122 (Gehring et al., Convolutional Sequence to Sequence Learning)", "url": "https://arxiv.org/abs/1705.03122"},
+    {"name": "Scaled dot-product attention + sinusoidal positions", "date": "2017-06-12", "date_basis": "arXiv v1 submission", "source": "arXiv:1706.03762 (Vaswani et al., Attention Is All You Need)", "url": "https://arxiv.org/abs/1706.03762"},
+    {"name": "Sparse / top-k attention", "date": "2019-04-23", "date_basis": "arXiv v1 submission", "source": "arXiv:1904.10509 (Child et al., Generating Long Sequences with Sparse Transformers)", "url": "https://arxiv.org/abs/1904.10509"},
+    {"name": "Multi-query attention (MQA)", "date": "2019-11-06", "date_basis": "arXiv v1 submission", "source": "arXiv:1911.02150 (Shazeer, Fast Transformer Decoding: One Write-Head is All You Need)", "url": "https://arxiv.org/abs/1911.02150"},
+    {"name": "Sliding-window attention", "date": "2020-04-10", "date_basis": "arXiv v1 submission", "source": "arXiv:2004.05150 (Beltagy et al., Longformer)", "url": "https://arxiv.org/abs/2004.05150"},
+    {"name": "Linear attention", "date": "2020-06-29", "date_basis": "arXiv v1 submission", "source": "arXiv:2006.16236 (Katharopoulos et al., Transformers are RNNs)", "url": "https://arxiv.org/abs/2006.16236"},
+    {"name": "Delta rule (fast weight programmers)", "date": "2021-02-22", "date_basis": "arXiv v1 submission", "source": "arXiv:2102.11174 (Schlag, Irie & Schmidhuber, Linear Transformers Are Secretly Fast Weight Programmers)", "url": "https://arxiv.org/abs/2102.11174"},
+    {"name": "RoPE (rotary position embedding)", "date": "2021-04-20", "date_basis": "arXiv v1 submission", "source": "arXiv:2104.09864 (Su et al., RoFormer)", "url": "https://arxiv.org/abs/2104.09864"},
+    {"name": "ALiBi", "date": "2021-08-27", "date_basis": "arXiv v1 submission", "source": "arXiv:2108.12409 (Press, Smith & Lewis, Train Short, Test Long)", "url": "https://arxiv.org/abs/2108.12409"},
+    {"name": "FlashAttention (bonus — not covered in session)", "date": "2022-05-27", "date_basis": "arXiv v1 submission", "source": "arXiv:2205.14135 (Dao, Fu, Ermon, Rudra & Ré, FlashAttention)", "url": "https://arxiv.org/abs/2205.14135"},
+    {"name": "Grouped-query attention (GQA)", "date": "2023-05-22", "date_basis": "arXiv v1 submission", "source": "arXiv:2305.13245 (Ainslie et al., GQA)", "url": "https://arxiv.org/abs/2305.13245"},
+    {"name": "NTK-aware RoPE scaling", "date": "2023-06", "date_basis": "Reddit post (no paper exists); month verified via the post itself and its citation as prior work in the YaRN paper (arXiv:2309.00071) and multiple surveys", "source": "r/LocalLLaMA post by u/bloc97", "url": "https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/"},
+    {"name": "YaRN", "date": "2023-08-31", "date_basis": "arXiv v1 submission", "source": "arXiv:2309.00071 (Peng, Quesnelle, Fan & Shippole, YaRN)", "url": "https://arxiv.org/abs/2309.00071"},
+    {"name": "Attention sinks (StreamingLLM)", "date": "2023-09-29", "date_basis": "arXiv v1 submission", "source": "arXiv:2309.17453 (Xiao et al., Efficient Streaming Language Models with Attention Sinks)", "url": "https://arxiv.org/abs/2309.17453"},
+    {"name": "Multi-head latent attention (MLA)", "date": "2024-05-07", "date_basis": "arXiv v1 submission", "source": "arXiv:2405.04434 (DeepSeek-AI, DeepSeek-V2)", "url": "https://arxiv.org/abs/2405.04434"},
+    {"name": "Gated DeltaNet", "date": "2024-12-09", "date_basis": "arXiv v1 submission", "source": "arXiv:2412.06464 (Yang, Kautz & Hatamizadeh, Gated Delta Networks)", "url": "https://arxiv.org/abs/2412.06464"},
+    {"name": "Native sparse attention (NSA)", "date": "2025-02-16", "date_basis": "arXiv v1 submission", "source": "arXiv:2502.11089 (Yuan et al., Native Sparse Attention)", "url": "https://arxiv.org/abs/2502.11089"},
+    {"name": "DeepSeek sparse attention (DSA)", "date": "2025-09-29", "date_basis": "model release date (DeepSeek-V3.2-Exp); tech report shipped in the official repo the same day; the DeepSeek-V3.2 arXiv paper (2512.02556) followed in Dec 2025", "source": "DeepSeek-V3.2-Exp release note", "url": "https://api-docs.deepseek.com/news/news250929/"},
+    {"name": "DroPE", "date": "course record (LightningLM V4)", "date_basis": "EAG V5 Session 8 §9 / LightningLM V4 cookbook — course record only; no public arXiv listing found for the described mechanism, and the exact algorithm is not in the available record (evidence boundary stated on the card)", "source": "EAG V5 Session 8 lesson, §9", "url": null}
+  ]
+}

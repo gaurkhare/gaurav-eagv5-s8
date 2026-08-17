@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Price of Attention — every mechanism, in the order it was launched</title>
+<meta name="description" content="Session 8 · EAG V5 · Every attention mechanism since 2017, in chronological launch order, each explained as an answer to a problem that existed at that moment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECEAE3; --paper2:#E4E2D9; --card:#F2F0EA; --ink:#23261F; --faint:#6B6E63;
+  --line:#C8C6BA; --line2:#DAD8CD;
+  --compute:#A8502F; --memory:#38618C; --length:#4F7250; --position:#7A4E73;
+  --compute-bg:#F0E2DA; --memory-bg:#DDE5EE; --length-bg:#DFE8DF; --position-bg:#EAE0E8;
+  --mono:'IBM Plex Mono',monospace; --serif:'Newsreader',serif; --disp:'Fraunces',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.62}
+::selection{background:var(--compute);color:#fff}
+a{color:var(--memory);text-decoration:none;border-bottom:1px solid var(--line)}
+a:hover{border-bottom-color:var(--memory)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2.5px solid var(--compute);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.16}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+code,pre{font-family:var(--mono);font-size:.84em}
+pre{background:var(--paper2);border:1px solid var(--line2);border-radius:6px;padding:14px 16px;overflow-x:auto;line-height:1.55}
+
+/* ---------- hero ---------- */
+.hero{padding:76px 0 34px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(2.3rem,6vw,3.9rem);font-weight:700;letter-spacing:-.015em;margin:14px 0 20px}
+.hero h1 em{font-style:italic;font-weight:300}
+.hero .lede{font-size:1.14rem;max-width:44em;color:#3a3d34}
+.hero .lede strong{font-weight:500}
+.credit{margin-top:26px;font-family:var(--mono);font-size:.74rem;color:var(--faint);line-height:2}
+.credit b{color:var(--ink);font-weight:600}
+
+/* ---------- ribbon (signature) ---------- */
+.ribbon-box{margin:40px 0 10px}
+.ribbon-box svg{width:100%;height:auto;display:block}
+.ribbon-cap{font-family:var(--mono);font-size:.72rem;color:var(--faint);margin-top:10px;line-height:1.8}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-family:var(--mono);font-size:.74rem}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.d-compute{background:var(--compute)}.d-memory{background:var(--memory)}
+.d-length{background:var(--length)}.d-position{background:var(--position)}
+
+/* ---------- scrubber ---------- */
+.scrubber{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(7px);border-bottom:1px solid var(--line);padding:10px 0}
+.scrub-in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.scrub-in::-webkit-scrollbar{display:none}
+.scrub-btn{flex:none;font-family:var(--mono);font-size:.68rem;padding:5px 9px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:border-color .15s}
+.scrub-btn:hover{border-color:var(--ink)}
+.scrub-btn.active{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.scrub-btn .dot{width:8px;height:8px}
+.scrub-yr{flex:none;font-family:var(--mono);font-size:.66rem;color:var(--faint);padding:0 4px;border-left:1px solid var(--line);margin-left:4px}
+
+/* ---------- sections ---------- */
+section{padding:58px 0}
+section+section{border-top:1px solid var(--line2)}
+h2{font-size:clamp(1.55rem,3.6vw,2.2rem);margin:10px 0 20px}
+h3{font-size:1.18rem;margin:26px 0 10px}
+p+p{margin-top:14px}
+.note{background:var(--paper2);border-left:3px solid var(--faint);padding:14px 18px;margin:20px 0;font-size:.95rem}
+.note.warn{border-left-color:var(--compute)}
+
+/* ---------- widgets ---------- */
+.widget{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;margin:26px 0}
+.widget .w-head{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.controls{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;margin:14px 0}
+.ctl{display:flex;flex-direction:column;gap:5px;font-family:var(--mono);font-size:.74rem}
+.ctl label{color:var(--faint)}
+.ctl output{font-weight:600}
+input[type=range]{accent-color:var(--ink);width:170px}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.toggle button{font-family:var(--mono);font-size:.72rem;padding:6px 12px;border:none;background:var(--card);color:var(--ink);cursor:pointer}
+.toggle button.on{background:var(--ink);color:var(--paper)}
+.tok-row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 16px}
+.tok{font-family:var(--mono);font-size:.8rem;padding:6px 11px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);cursor:pointer}
+.tok.sel{border-color:var(--compute);background:var(--compute-bg)}
+.heat{display:grid;gap:3px;margin:8px 0}
+.cell{aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.58rem;color:var(--ink)}
+.cell.hd{background:none;color:var(--faint);font-size:.62rem}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:14px}
+.bar-w{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
+.bar{width:100%;background:var(--compute);border-radius:3px 3px 0 0;min-height:2px;transition:height .25s}
+.bar-l{font-family:var(--mono);font-size:.62rem;color:var(--faint)}
+.readout{font-family:var(--mono);font-size:.78rem;background:var(--paper2);border-radius:6px;padding:10px 14px;margin-top:14px;line-height:1.8}
+.readout b{font-weight:600}
+
+/* ---------- timeline ---------- */
+.tl{position:relative;padding-left:34px}
+.tl::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--line)}
+.entry{position:relative;margin:0 0 46px}
+.entry::before{content:"";position:absolute;left:-31px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--pin,var(--faint));border:3px solid var(--paper)}
+.e-date{font-family:var(--mono);font-size:.76rem;color:var(--faint);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.e-date .when{color:var(--ink);font-weight:600}
+.stamp{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;font-weight:600}
+.s-compute{background:var(--compute-bg);color:var(--compute)}
+.s-memory{background:var(--memory-bg);color:var(--memory)}
+.s-length{background:var(--length-bg);color:var(--length)}
+.s-position{background:var(--position-bg);color:var(--position)}
+.entry h3{font-size:1.42rem;margin:8px 0 4px;font-weight:700}
+.entry .alias{font-family:var(--mono);font-size:.76rem;color:var(--faint);margin-bottom:12px}
+.problem{font-style:italic;color:#41443a;border-left:3px solid var(--pin,var(--line));padding-left:14px;margin:14px 0}
+.problem b{font-style:normal;font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:3px}
+.mech p{font-size:.99rem}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.pc>div{background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:14px 16px}
+.pc h4{font-family:var(--mono);font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px}
+.pc .pro h4{color:var(--length)}.pc .con h4{color:var(--compute)}
+.pc ul{list-style:none}
+.pc li{font-size:.9rem;padding-left:16px;position:relative;margin:7px 0;line-height:1.5}
+.pro li::before{content:"+";position:absolute;left:0;color:var(--length);font-family:var(--mono);font-weight:600}
+.con li::before{content:"−";position:absolute;left:0;color:var(--compute);font-family:var(--mono);font-weight:600}
+.pick{background:var(--paper2);border-radius:8px;padding:12px 16px;font-size:.92rem;margin-top:4px}
+.pick b{font-family:var(--mono);font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:4px}
+.diag{margin:16px 0;background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.diag svg{display:block;margin:0 auto;max-width:100%}
+figcaption,.diag-cap{font-family:var(--mono);font-size:.68rem;color:var(--faint);text-align:center;margin-top:8px}
+.yr-mark{font-family:var(--disp);font-weight:300;font-style:italic;font-size:1.9rem;color:var(--faint);margin:52px 0 30px;position:relative}
+.yr-mark::before{content:"";position:absolute;left:-31px;top:14px;width:10px;height:10px;background:var(--paper);border:2px solid var(--faint);border-radius:2px;transform:rotate(45deg)}
+
+/* animations (static cards) */
+@keyframes sweep{0%{transform:translateX(0)}100%{transform:translateX(150px)}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes flowdash{to{stroke-dashoffset:-16}}
+.anim-sweep{animation:sweep 4s ease-in-out infinite alternate}
+.anim-pulse{animation:pulse 2.2s ease-in-out infinite}
+.anim-flow{stroke-dasharray:5 3;animation:flowdash 1.2s linear infinite}
+@media (prefers-reduced-motion:reduce){
+  .anim-sweep,.anim-pulse,.anim-flow{animation:none}
+  html{scroll-behavior:auto}
+}
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .pc{grid-template-columns:1fr}
+  input[type=range]{width:130px}
+  .tl{padding-left:26px}
+  .entry::before{left:-23px}
+  .yr-mark::before{left:-23px}
+}
+footer{border-top:1px solid var(--line);padding:44px 0 70px;font-size:.9rem;color:var(--faint)}
+footer .mono{font-size:.72rem;line-height:2}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">EAG V5 · Session 8 · Modern Attention Variants · Assignment</div>
+    <h1>The Price of <em>Attention</em></h1>
+    <p class="lede">Every attention mechanism, laid out <strong>in the order it was launched</strong> — not the order it is taught, not grouped by family. Vanilla attention was never wrong; it was <strong>expensive</strong>. Everything that follows is somebody looking at that bill and trying to pay less of it. Two bills, in fact: <span class="mono" style="color:var(--compute)">compute</span> (T² comparisons) and <span class="mono" style="color:var(--memory)">memory</span> (a KV cache that grows with every token) — plus the two problems that keep interrupting the payment plan: <span class="mono" style="color:var(--position)">position</span> and <span class="mono" style="color:var(--length)">length</span>.</p>
+    <div class="ribbon-box">
+      <svg viewBox="0 0 900 150" role="img" aria-label="Ribbon showing which cost the field attacked each year, 2017 to 2025">
+        <line x1="20" y1="118" x2="880" y2="118" stroke="#C8C6BA" stroke-width="1.5"/>
+        <g font-family="IBM Plex Mono,monospace" font-size="11" fill="#6B6E63" text-anchor="middle">
+          <text x="60" y="138">2017</text><text x="255" y="138">2019</text><text x="352" y="138">2020</text>
+          <text x="450" y="138">2021</text><text x="547" y="138">2022</text><text x="644" y="138">2023</text>
+          <text x="741" y="138">2024</text><text x="838" y="138">2025</text>
+        </g>
+        <path d="M40,60 C120,30 180,95 255,70 S330,45 352,68 S420,95 450,55 S520,30 547,62 S610,90 644,58 S720,40 741,72 S810,95 838,60" fill="none" stroke="#C8C6BA" stroke-width="1" stroke-dasharray="3 4"/>
+        <g class="rib-dots" font-family="IBM Plex Mono,monospace" font-size="9.5">
+          <circle cx="52" cy="58" r="7" fill="#7A4E73"/><circle cx="70" cy="44" r="7" fill="#A8502F"/>
+          <circle cx="255" cy="70" r="7" fill="#A8502F"/><circle cx="300" cy="52" r="7" fill="#38618C"/>
+          <circle cx="340" cy="76" r="7" fill="#A8502F"/><circle cx="366" cy="58" r="7" fill="#38618C"/>
+          <circle cx="432" cy="70" r="7" fill="#38618C"/><circle cx="450" cy="46" r="7" fill="#7A4E73"/><circle cx="472" cy="62" r="7" fill="#4F7250"/>
+          <circle cx="547" cy="58" r="7" fill="#A8502F"/>
+          <circle cx="620" cy="72" r="7" fill="#38618C"/><circle cx="640" cy="48" r="7" fill="#4F7250"/><circle cx="658" cy="64" r="7" fill="#4F7250"/><circle cx="676" cy="80" r="7" fill="#4F7250"/>
+          <circle cx="741" cy="58" r="7" fill="#38618C"/><circle cx="762" cy="74" r="7" fill="#38618C"/>
+          <circle cx="822" cy="52" r="7" fill="#A8502F"/><circle cx="845" cy="68" r="7" fill="#A8502F"/><circle cx="862" cy="84" r="7" fill="#4F7250"/>
+        </g>
+      </svg>
+      <div class="legend">
+        <span><i class="dot d-compute"></i>pays the compute bill</span>
+        <span><i class="dot d-memory"></i>pays the memory bill</span>
+        <span><i class="dot d-length"></i>buys back length</span>
+        <span><i class="dot d-position"></i>fixes position</span>
+      </div>
+      <p class="ribbon-cap">Each dot is a launch. Read left to right and the oscillation appears: first exactness, then memory back, then length, then memory back again. You cannot see that from a list.</p>
+    </div>
+    <div class="credit">Built for <b>Session 8 · Assignment QnA</b> · dates verified against primary sources (arXiv v1 listings &amp; release announcements) — full table in the <a href="#sources">sources ledger</a> and the repo README.</div>
+  </div>
+</header>
+
+<nav class="scrubber" aria-label="Timeline navigation">
+  <div class="wrap"><div class="scrub-in" id="scrub"></div></div>
+</nav>
+
+<main>
+<!-- ================= SECTION 0 · THE BASELINE ================= -->
+<section id="baseline">
+  <div class="wrap">
+    <div class="eyebrow">Before the timeline · the thing being repaired</div>
+    <h2>Standard scaled dot-product attention</h2>
+    <p>Nothing after this makes sense without it. Each token is projected three ways: a <b>query</b> (what am I looking for?), a <b>key</b> (what do I contain?), and a <b>value</b> (what will I hand over if you choose me?). Every query is compared with every key by a dot product, the scores are divided by <code>√d<sub>k</sub></code> so they stay in a range softmax can use, softmax turns each row into positive weights that sum to one, and those weights blend the values into one new vector per token.</p>
+    <pre>Attention(Q, K, V) = softmax( QKᵀ / √dₖ + M ) V      M = causal mask: 0 if allowed, −∞ if future</pre>
+    <p>A decoder adds one rule: the <b>causal mask</b> sets every future score to −∞ before softmax, so the future receives exactly zero weight — which is what lets training run on the whole sequence in parallel while generation stays left-to-right.</p>
+
+    <div class="widget" id="w-attn">
+      <div class="w-head"><span>Interactive · the whole layer on six tokens</span><span>click a token to move the query</span></div>
+      <div class="tok-row" id="attn-toks"></div>
+      <div class="controls">
+        <div class="ctl"><label for="attn-temp">softmax sharpness (÷√dₖ scale) · <output id="attn-temp-o">1.0</output></label><input type="range" id="attn-temp" min="0.2" max="3" step="0.1" value="1"></div>
+        <div class="ctl"><label>causal mask</label>
+          <div class="toggle" id="attn-mask"><button class="on" data-v="1">on</button><button data-v="0">off</button></div>
+        </div>
+      </div>
+      <div class="heat" id="attn-heat" style="grid-template-columns:repeat(7,minmax(0,1fr));max-width:430px"></div>
+      <div class="diag-cap">score matrix after softmax — rows are queries, columns are keys. With the mask off, weight leaks onto tokens that have not happened yet: the exact problem the mask exists to stop.</div>
+      <div class="bars" id="attn-bars" style="max-width:430px"></div>
+      <div class="diag-cap" id="attn-bars-cap">attention weights for the selected query token</div>
+    </div>
+
+    <p>Two facts from this layer drive the next eight years. <b>Fact one:</b> every token is compared with every other token — six tokens is 36 scores, ten thousand tokens is a hundred million. <b>Fact two:</b> the dot product is content-only; it does not know token order. Something has to inject position. Those two facts are, respectively, the compute bill and the position problem — and the timeline below is the field paying them off, one launch at a time.</p>
+
+    <h3>The two bills</h3>
+    <div class="widget" id="w-bills">
+      <div class="w-head"><span>Interactive · what grows when the context grows</span></div>
+      <div class="controls">
+        <div class="ctl"><label for="bill-t">context length T · <output id="bill-t-o">1,024</output> tokens</label><input type="range" id="bill-t" min="7" max="20" step="0.25" value="10"></div>
+      </div>
+      <div class="readout" id="bill-read"></div>
+      <div class="diag-cap" style="text-align:left;margin-top:10px">Compute is the pairwise score count (~T²) — double the context, four times the work. The KV cache is one saved key and value per token per layer per KV head (~T) — private to every conversation, unlike the weights, which are loaded once and shared. Two different bills, growing at two different rates, arriving at two different moments (training/prefill vs. generation). The timeline keeps alternating between them.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE TIMELINE ================= -->
+<section id="timeline">
+  <div class="wrap">
+    <div class="eyebrow">The ledger · chronological by launch, verified against the primary source</div>
+    <h2>Nineteen answers, in the order the questions were asked</h2>
+    <div class="tl" id="tl-root">
+
+    <div class="yr-mark" id="y2017">2017 — order, then exactness</div>
+
+    <!-- 1 LEARNED ABSOLUTE -->
+    <article class="entry" id="m-learned" style="--pin:var(--position)">
+      <div class="e-date"><span class="when">8 May 2017</span><span class="stamp s-position">position</span><a href="https://arxiv.org/abs/1705.03122" class="mono">arXiv:1705.03122 · Gehring et al. (ConvS2S)</a></div>
+      <h3>Absolute learned positions</h3>
+      <div class="alias">a trainable vector per position slot — launched for a convolutional model, a month before the Transformer</div>
+      <div class="problem"><b>The problem at that moment</b>Parallel architectures (ConvS2S here, the Transformer a month later) process all tokens at once — and lose any sense of order. RNNs got order for free by reading left to right; the new models needed it injected.</div>
+      <div class="mech"><p>Keep a lookup table: position 0 gets vector p₀, position 1 gets p₁, up to the maximum trained length. Add pᵢ to token i's embedding. The model learns what each slot means the same way it learns word meanings. BERT and GPT-2 carried the same idea into the Transformer era.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Dead simple; learned jointly with everything else</li><li>Positions can specialize — slot 0 can mean "sentence start" exactly</li><li>Works perfectly inside the trained range</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>A hard wall: position L+1 literally has no vector — Session 7 showed this wall directly</li><li>No notion of relative distance; "six places behind me" is not representable, only "slot 14 and slot 8"</li><li>Parameters grow with max length</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Fixed-length encoder workloads (BERT-style classification at 512 tokens) where the wall is never approached. For a generative model with any long-context ambition, this is the first thing the evidence rules out.</div>
+    </article>
+
+    <!-- 2 TRANSFORMER -->
+    <article class="entry" id="m-sdpa" style="--pin:var(--compute)">
+      <div class="e-date"><span class="when">12 Jun 2017</span><span class="stamp s-compute">the bill is issued</span><span class="stamp s-position">position</span><a href="https://arxiv.org/abs/1706.03762" class="mono">arXiv:1706.03762 · Vaswani et al.</a></div>
+      <h3>Scaled dot-product attention + sinusoidal positions</h3>
+      <div class="alias">"Attention Is All You Need" — the baseline every later mechanism is priced against</div>
+      <div class="problem"><b>The problem at that moment</b>Recurrence was the bottleneck: RNNs process token t only after token t−1, so training cannot parallelize across the sequence. Make the all-pairs comparison the <i>entire</i> mechanism and the whole sequence trains at once.</div>
+      <div class="mech"><p>The equation above, times multiple heads. And a second idea in the same paper: <b>sinusoidal positions</b> — replace the learned table with a fixed function, sines and cosines at geometrically spaced frequencies, so a position vector can be <i>computed</i> for any index. No table, no wall — defined everywhere, though "defined" would turn out to be much weaker than "works" (a distinction the whole of 2023 exists to repair).</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Exact, query-specific recall of any earlier token</li><li>Fully parallel training — the property that made LLMs economically possible</li><li>Softmax gives positive, normalized, competing weights</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>T² pairwise compute — the first bill</li><li>A KV cache growing with every token at generation time — the second bill (named later, but created here)</li><li>Attention itself is order-blind; position must be bolted on</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Always, as the reference — and genuinely, not just ceremonially, at short context (≤4–8K), where nothing beats exact attention and the bills are small. Every mechanism below should be read as: <i>what does this trade away from here, and for what price cut?</i></div>
+    </article>
+
+    <div class="yr-mark" id="y2019">2019 — the first bills arrive</div>
+
+    <!-- 3 SPARSE -->
+    <article class="entry" id="m-sparse" style="--pin:var(--compute)">
+      <div class="e-date"><span class="when">23 Apr 2019</span><span class="stamp s-compute">compute</span><a href="https://arxiv.org/abs/1904.10509" class="mono">arXiv:1904.10509 · Child et al. (OpenAI)</a></div>
+      <h3>Sparse &amp; top-k attention</h3>
+      <div class="alias">Sparse Transformers — keep softmax, read fewer keys</div>
+      <div class="problem"><b>The problem at that moment</b>OpenAI wanted to generate images and audio as raw sequences — tens of thousands of steps. At T=12,288, dense attention's T² was the wall. First serious attempt to pay less of the compute bill.</div>
+      <div class="mech"><p>Factorize the attention pattern: each position attends to a local block plus a strided subset, so O(T²) becomes O(T√T) while (stacked over layers) any position can still reach any other. The <b>top-k</b> family generalizes this from fixed patterns to chosen ones: score candidates, keep the k best, softmax over only those. The catch Session 8 names precisely: naïve top-k still <i>scores</i> all T keys to find the best k — so practical sparsity lives or dies on a cheap proposal step (a window, a router, a compressed index). That unresolved catch is the thread that runs from here all the way to NSA and DSA in 2025.</p></div>
+      <div class="diag"><svg viewBox="0 0 340 96" width="340" aria-label="dense versus sparse attention pattern">
+        <g>
+        <text x="60" y="12" font-family="IBM Plex Mono" font-size="9" fill="#6B6E63" text-anchor="middle">dense: T² reads</text>
+        <g fill="#A8502F" opacity=".75">
+        <rect x="20" y="20" width="80" height="64" opacity=".18"/>
+        </g>
+        <g stroke="#A8502F" stroke-width="1" opacity=".5">
+          <line x1="20" y1="20" x2="100" y2="20"/><line x1="20" y1="36" x2="100" y2="36"/><line x1="20" y1="52" x2="100" y2="52"/><line x1="20" y1="68" x2="100" y2="68"/><line x1="20" y1="84" x2="100" y2="84"/>
+          <line x1="20" y1="20" x2="20" y2="84"/><line x1="36" y1="20" x2="36" y2="84"/><line x1="52" y1="20" x2="52" y2="84"/><line x1="68" y1="20" x2="68" y2="84"/><line x1="84" y1="20" x2="84" y2="84"/><line x1="100" y1="20" x2="100" y2="84"/>
+        </g>
+        <text x="260" y="12" font-family="IBM Plex Mono" font-size="9" fill="#6B6E63" text-anchor="middle">sparse: local + strided</text>
+        <g fill="#4F7250">
+          <rect x="220" y="68" width="14" height="14"/><rect x="236" y="68" width="14" height="14" opacity=".7"/><rect x="252" y="68" width="14" height="14" opacity=".5"/>
+          <rect x="220" y="20" width="14" height="14" opacity=".45"/><rect x="220" y="44" width="14" height="14" opacity=".45"/>
+          <rect x="268" y="68" width="14" height="14" opacity=".25"/><rect x="284" y="20" width="14" height="14" opacity=".15"/>
+        </g>
+        <rect x="284" y="68" width="14" height="14" fill="none" stroke="#23261F" stroke-width="1.4"/>
+        <text x="291" y="94" font-family="IBM Plex Mono" font-size="8" fill="#6B6E63" text-anchor="middle">query</text>
+        </g>
+      </svg></div>
+      <div class="widget" id="w-topk">
+        <div class="w-head"><span>Interactive · the top-k catch</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="topk-k">keep k of 12 keys · <output id="topk-k-o">4</output></label><input type="range" id="topk-k" min="1" max="12" step="1" value="4"></div>
+        </div>
+        <div class="bars" id="topk-bars"></div>
+        <div class="readout" id="topk-read"></div>
+      </div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>The first real dent in T² — with exact softmax preserved over the pattern</li><li>Sub-quadratic scaling that actually shipped (GPT-3 used alternating sparse layers)</li><li>Attention is empirically concentrated — often k ≪ T carries the mass</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>A fixed pattern is content-blind: the key you need may be off-pattern</li><li>Learned/top-k selection can mispropose — a dropped useful key changes the answer</li><li>Needs custom kernels; sparsity that ignores hardware saves nothing (V4's budget cap of 256 came from kernel contention, not theory)</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Very long sequences where attention mass is genuinely concentrated, and you have kernels for your hardware. Wrong when evidence is diffuse across the context. As the G-layers of a hybrid stack (V4's DDDGDDDG), it is the "occasional exact look" that fixed-state layers cannot provide.</div>
+    </article>
+
+    <!-- 4 MQA -->
+    <article class="entry" id="m-mqa" style="--pin:var(--memory)">
+      <div class="e-date"><span class="when">6 Nov 2019</span><span class="stamp s-memory">memory</span><a href="https://arxiv.org/abs/1911.02150" class="mono">arXiv:1911.02150 · Shazeer</a></div>
+      <h3>Multi-query attention (MQA)</h3>
+      <div class="alias">one write-head is all you need — the memory bill's first payment, three years early</div>
+      <div class="problem"><b>The problem at that moment</b>Incremental decoding was slow not because of FLOPs but because of <i>memory bandwidth</i>: every generated token re-loads the full K and V tensors for every head. Shazeer's single-author paper diagnosed the KV cache as the bottleneck years before "KV cache" was a common phrase.</div>
+      <div class="mech"><p>Keep all the query heads — they still ask different questions — but share <b>one</b> key head and <b>one</b> value head across all of them. The cache shrinks by the head count (8× for 8 heads); the tensors re-loaded each step shrink identically, so decoding gets dramatically faster.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Cache and decode bandwidth ÷ number of heads</li><li>No change to training parallelism or the attention math</li><li>PaLM adopted it; it aged into the ancestor of every head-sharing scheme</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>Measurable quality drop — eight questions now search one shared library</li><li>Training can be less stable at scale</li><li>Ignored for ~3 years: the paper answered a bill most labs hadn't received yet — chronology shows solutions can precede their demand</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Throughput-critical serving where a small quality loss is an acceptable price. In 2026 you would usually take GQA or MLA instead — but every one of those is this paper with the dial turned back.</div>
+    </article>
+
+    <div class="yr-mark" id="y2020">2020 — pay less, or remember less</div>
+
+    <!-- 5 SLIDING WINDOW -->
+    <article class="entry" id="m-window" style="--pin:var(--compute)">
+      <div class="e-date"><span class="when">10 Apr 2020</span><span class="stamp s-compute">compute</span><a href="https://arxiv.org/abs/2004.05150" class="mono">arXiv:2004.05150 · Beltagy et al. (Longformer)</a></div>
+      <h3>Sliding-window attention</h3>
+      <div class="alias">each token reads only its w nearest neighbours — linear cost, local sight</div>
+      <div class="problem"><b>The problem at that moment</b>Whole documents — 4K, 16K tokens of legal text, papers, books — could not fit through T² attention. Most linguistic dependency is local anyway; bet on that.</div>
+      <div class="mech"><p>Each query attends to a fixed window of w neighbours (plus, in Longformer, a few designated global tokens). Compute becomes O(T·w) — linear. Information further than w away is not gone, but it must travel layer by layer, one window-hop at a time, like a rumour crossing a village.</p></div>
+      <div class="diag"><svg viewBox="0 0 340 60" width="340" aria-label="sliding window sweeping across a sequence">
+        <g fill="#DAD8CD"><rect x="10" y="24" width="320" height="14" rx="3"/></g>
+        <g class="anim-sweep"><rect x="30" y="20" width="70" height="22" rx="4" fill="#4F7250" opacity=".55"/><rect x="86" y="18" width="14" height="26" rx="3" fill="#23261F"/></g>
+        <text x="170" y="56" font-family="IBM Plex Mono" font-size="9" fill="#6B6E63" text-anchor="middle">the window slides with the query; everything outside it is invisible this layer</text>
+      </svg></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Linear compute, trivially simple, no proposal step needed</li><li>Matches how most text actually depends on itself</li><li>Still everywhere: Mistral-7B, Gemma 2/3 interleave it with full layers</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>True long-range links need many layers of hops — or a global-token patch</li><li>Alone, it quietly fails at recall across the document</li><li>And a time-bomb nobody saw for three years: evict the window's <i>first</i> tokens and generation collapses (see attention sinks, Sep 2023)</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Long-document encoders; or as the cheap local component in a hybrid, with a few full/sparse layers carrying the long-range traffic. Never as the sole mechanism for a model that must recall page 3 on page 300.</div>
+    </article>
+
+    <!-- 6 LINEAR -->
+    <article class="entry" id="m-linear" style="--pin:var(--memory)">
+      <div class="e-date"><span class="when">29 Jun 2020</span><span class="stamp s-compute">compute</span><span class="stamp s-memory">memory</span><a href="https://arxiv.org/abs/2006.16236" class="mono">arXiv:2006.16236 · Katharopoulos et al.</a></div>
+      <h3>Linear attention</h3>
+      <div class="alias">"Transformers are RNNs" — remove the softmax and the past folds into one fixed-size state</div>
+      <div class="problem"><b>The problem at that moment</b>Both bills at once. Softmax's shared denominator ties every score to every other, forcing each new query to revisit every stored key. What if the softmax simply left?</div>
+      <div class="mech"><p>Without softmax, (q·k₁)v₁ + (q·k₂)v₂ + … factorizes: q · Σ kⱼvⱼᵀ. That sum S is a running state, updated once per token — a matrix of fixed shape after ten tokens or a million. Sequence work becomes O(T); decode memory becomes O(1). The same arithmetic Session 8 does with q=2 and three keys: both routes give 140 — until softmax returns, and the routes split forever. What softmax took with it: positivity, normalization, competition, and per-query fresh distributions. Feature maps, gates and decay claw some of it back — but the memory is now a compressed summary, and different memories interfere.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>O(1) decode state — a million tokens costs the same memory as ten</li><li>Linear-time sequence processing; natural streaming</li><li>The intellectual foundation of the whole 2021–2025 recurrent revival (DeltaNet, Mamba-adjacent, RWKV)</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>Exact recall: needle-in-haystack retrieval degrades — the state is lossy by construction</li><li>Unnormalized scores can drift in magnitude as context grows</li><li>Additive writes cannot <i>correct</i> old associations — the flaw the delta rule exists to fix</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Extreme lengths or streaming where an approximate memory is acceptable — and, in modern practice, never alone: as the D-layers of a hybrid schedule, with occasional exact-attention layers doing the remembering that a fixed state cannot.</div>
+    </article>
+
+    <div class="yr-mark" id="y2021">2021 — correction, rotation, and the first length bet</div>
+
+    <!-- 7 DELTA -->
+    <article class="entry" id="m-delta" style="--pin:var(--memory)">
+      <div class="e-date"><span class="when">22 Feb 2021</span><span class="stamp s-memory">memory</span><a href="https://arxiv.org/abs/2102.11174" class="mono">arXiv:2102.11174 · Schlag, Irie &amp; Schmidhuber</a></div>
+      <h3>The delta rule (fast weight programmers)</h3>
+      <div class="alias">read what memory says, write only the difference</div>
+      <div class="problem"><b>The problem at that moment</b>Linear attention's state is add-only. If key A maps to 40 and should now map to 55, adding the full new answer yields 40+55=95 — the old contribution is carried forward inside the new matrix, uncancelled. A memory that cannot revise is a scrapbook, not a memory.</div>
+      <div class="mech"><p>Before writing, <b>read</b>: current answer 40, wanted 55, delta = +15. Write the correction and the read returns 55 exactly. The paper also proved linear attention is formally a 1990s fast-weight programmer — the state is a small weight matrix the sequence itself programs — and gave it a learned write-strength. Modern DeltaNets are this rule industrialized.</p></div>
+      <div class="diag"><svg viewBox="0 0 340 74" width="340" aria-label="add-only versus delta write">
+        <g font-family="IBM Plex Mono" font-size="10">
+          <text x="14" y="20" fill="#6B6E63">add-only:</text><text x="100" y="20" fill="#23261F">40 + 55 =</text><text x="185" y="20" fill="#A8502F" font-weight="600">95 ✗</text>
+          <text x="14" y="48" fill="#6B6E63">delta:</text><text x="100" y="48" fill="#23261F">40 + (55−40) =</text><text x="222" y="48" fill="#4F7250" font-weight="600">55 ✓</text>
+          <text x="14" y="68" fill="#6B6E63" font-size="8.5">one matrix either way — the difference is whether the write rule can cancel what is no longer wanted</text>
+        </g>
+      </svg></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>The fixed state becomes an <i>editable</i> key→value memory</li><li>Sharply better associative recall for linear models</li><li>The conceptual seed of DeltaNet and everything gated after it</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>Capacity is still fixed — editing well ≠ remembering more</li><li>The read-before-write is sequential; hardware-parallel training took until 2024 to solve properly</li><li>Still no exact token lookup; softmax layers keep that monopoly</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>You mostly pick its descendants (Gated DeltaNet, below). But the principle — write corrections, not totals — is the reason fixed-state layers are usable at all in serious models.</div>
+    </article>
+
+    <!-- 8 ROPE -->
+    <article class="entry" id="m-rope" style="--pin:var(--position)">
+      <div class="e-date"><span class="when">20 Apr 2021</span><span class="stamp s-position">position</span><a href="https://arxiv.org/abs/2104.09864" class="mono">arXiv:2104.09864 · Su et al. (RoFormer)</a></div>
+      <h3>RoPE — rotary position embedding</h3>
+      <div class="alias">rotate queries and keys by position; the dot product then sees only the distance</div>
+      <div class="problem"><b>The problem at that moment</b>Learned tables hit a wall; sinusoidal vectors added to embeddings blur into content. What attention actually needs is <i>relative</i> distance, delivered <i>inside</i> the query–key score itself.</div>
+      <div class="mech"><p>Pair up the dimensions of q and k, treat each pair as a 2D arrow, and rotate it by position × θ (a different θ per pair, giving multiple distance scales). The dot product depends only on the angle <i>between</i> arrows, so absolute rotations cancel: R(iθ)q · R(jθ)k = q · R((j−i)θ)k. Move both tokens ten places and the score is untouched. Position becomes rotation; distance becomes relative angle. Implementation footnote the session flags: not every dimension needs rotating — DeepSeek-style stacks rotate only a slice and leave the rest position-free.</p></div>
+      <div class="widget" id="w-rope">
+        <div class="w-head"><span>Interactive · distance as angle</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="rope-gap">token gap (j − i) · <output id="rope-gap-o">6</output></label><input type="range" id="rope-gap" min="0" max="16" step="1" value="6"></div>
+          <div class="ctl"><label for="rope-shift">shift both tokens by · <output id="rope-shift-o">0</output></label><input type="range" id="rope-shift" min="0" max="24" step="1" value="0"></div>
+          <div class="ctl"><label>RoPE</label><div class="toggle" id="rope-tog"><button class="on" data-v="1">on</button><button data-v="0">off</button></div></div>
+        </div>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+          <svg id="rope-svg" viewBox="0 0 150 150" width="150" aria-label="two rotating vectors"></svg>
+          <div class="readout" id="rope-read" style="flex:1;min-width:220px;margin-top:0"></div>
+        </div>
+      </div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Relative position by construction — the score depends on i−j only</li><li>Zero parameters; computable at any index (no lookup wall)</li><li>Composes cleanly with KV caching and every head-sharing scheme; the de-facto default of the open-model era</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li><b>Defined ≠ proven:</b> the rotation exists at position 256K, but an 8K-trained model never learned to read angles that large — the gap the entire 2023 extension industry (below) exists to close</li><li>High-frequency pairs alias quickly out of range</li><li>Small extra rotate cost on every Q and K</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>By default, for any new decoder — the question in 2026 is not whether RoPE, but which slice of dimensions gets it and what you will do (DroPE, NTK, YaRN, native-long) when the target context exceeds the trained one.</div>
+    </article>
+
+    <!-- 9 ALIBI -->
+    <article class="entry" id="m-alibi" style="--pin:var(--length)">
+      <div class="e-date"><span class="when">27 Aug 2021</span><span class="stamp s-length">length</span><span class="stamp s-position">position</span><a href="https://arxiv.org/abs/2108.12409" class="mono">arXiv:2108.12409 · Press, Smith &amp; Lewis</a></div>
+      <h3>ALiBi — attention with linear biases</h3>
+      <div class="alias">no position embedding at all; just penalize distance in the score</div>
+      <div class="problem"><b>The problem at that moment</b>The question the paper opens with: how does a model handle sequences <i>longer than it trained on</i>? Sinusoidal, learned, and rotary all degraded sharply past the training length. First mechanism launched explicitly for the length problem.</div>
+      <div class="mech"><p>Delete position embeddings. Instead, subtract m·(i−j) from every attention score — a per-head slope m penalizing distance, some heads steep (local) and some shallow (far-sighted). Trained at 1,024, it held perplexity at 2,048+; embeddings never enter, so there is nothing to run out of.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Genuine train-short-test-long, demonstrated, zero parameters</li><li>Faster and leaner than sinusoidal at equal quality</li><li>Adopted by BLOOM and MPT; the recency prior often helps language modelling</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>A hard-wired recency bias — a distant token fades by decree, however relevant (retrieval at range suffers)</li><li>Less expressive than rotation: distance enters as one scalar penalty</li><li>History's verdict: once RoPE could be stretched cheaply (2023), ALiBi's main selling point was undercut and adoption stalled</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Streaming and recency-dominated workloads, or when you want extrapolation without any extension machinery. Wrong when far-off evidence must beat near noise.</div>
+    </article>
+
+    <div class="yr-mark" id="y2022">2022 — the engineer's interruption</div>
+
+    <!-- 10 FLASH -->
+    <article class="entry" id="m-flash" style="--pin:var(--compute)">
+      <div class="e-date"><span class="when">27 May 2022</span><span class="stamp s-compute">compute</span><span class="stamp" style="background:#E8E6DC;color:#6B6E63">not covered in session · bonus</span><a href="https://arxiv.org/abs/2205.14135" class="mono">arXiv:2205.14135 · Dao et al.</a></div>
+      <h3>FlashAttention</h3>
+      <div class="alias">the mechanism the timeline needs even though it is "only" a kernel</div>
+      <div class="problem"><b>The problem at that moment</b>Everyone was approximating attention to dodge T² — but on real GPUs, exact attention was bound by <i>memory traffic</i>, not FLOPs. The N×N score matrix was being written to slow HBM and read back, and that round-trip was the actual cost.</div>
+      <div class="mech"><p>Tile Q, K, V into blocks that fit in on-chip SRAM, compute softmax <i>online</i> (running max and running sum, updated block by block), and never materialize the full score matrix at all. Exact same answer, 2–4× faster wall-clock, memory O(T) instead of O(T²) for the activations. Standard everywhere within a year.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Exact attention, dramatically cheaper — no approximation trade at all</li><li>Made 32K–128K dense contexts feasible, deferring the need for approximations by years</li><li>Reframed the field: count memory movement, not FLOPs — the frame NSA's "hardware-aligned" inherits directly</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>The exponent survives: T² is now cheaper, not smaller — at 1M tokens the bill still comes due</li><li>It is hardware-specific engineering; each new chip generation needs the kernel rebuilt</li><li>Does nothing for the KV-cache bill — memory of the <i>other</i> kind</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Always, wherever a kernel exists — it is free quality. Its timeline lesson is the bonus-point argument: in 2022 the field's best answer to a bill was not a new mathematics but a better engineer. Every "hardware-aligned" claim after it is this paper's echo.</div>
+    </article>
+
+    <div class="yr-mark" id="y2023">2023 — length without retraining; memory, again, but smarter</div>
+
+    <!-- 11 GQA -->
+    <article class="entry" id="m-gqa" style="--pin:var(--memory)">
+      <div class="e-date"><span class="when">22 May 2023</span><span class="stamp s-memory">memory</span><a href="https://arxiv.org/abs/2305.13245" class="mono">arXiv:2305.13245 · Ainslie et al. (Google)</a></div>
+      <h3>Grouped-query attention (GQA)</h3>
+      <div class="alias">the dial between MHA and MQA — and the baseline of the Llama era</div>
+      <div class="problem"><b>The problem at that moment</b>Suddenly everyone was <i>serving</i> LLMs, and Shazeer's 2019 bill arrived for the whole industry at once. MQA's full sharing cost too much quality; MHA's full cache cost too much memory. And thousands of MHA checkpoints already existed — nobody wanted to retrain from scratch.</div>
+      <div class="mech"><p>Let <i>groups</i> of query heads share one K/V head: 8 queries over 2 KV heads cuts the cache 4× at near-MHA quality. GQA-1 is MQA; GQA-H is MHA — it is a dial, and the paper ablates where to set it. Second contribution, just as important commercially: an <b>uptraining</b> recipe converting an existing MHA checkpoint with ~5% of the original compute.</p></div>
+      <div class="widget" id="w-cache">
+        <div class="w-head"><span>Interactive · the cache bill, done properly</span><span>48 layers · head_dim 128 · bf16</span></div>
+        <div class="controls">
+          <div class="ctl"><label for="cache-t">context T · <output id="cache-t-o">32K</output></label><input type="range" id="cache-t" min="10" max="20" step="0.5" value="15"></div>
+          <div class="ctl"><label for="cache-b">concurrent users · <output id="cache-b-o">8</output></label><input type="range" id="cache-b" min="0" max="6" step="1" value="3"></div>
+        </div>
+        <div class="bars" id="cache-bars" style="height:130px"></div>
+        <div class="readout" id="cache-read"></div>
+      </div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>4–8× cache reduction at quality statistically close to MHA</li><li>Cheap conversion of existing checkpoints — adoption was near-universal within a year (Llama 2/3, Mistral, Qwen)</li><li>Composes with everything: RoPE, windows, sparsity, FlashAttention</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>A constant-factor fix: the cache line is <i>less steep</i>, it still climbs — double T and the bill still doubles</li><li>At 1M tokens, ÷4 of enormous is still enormous</li><li>Some head diversity genuinely lost; the group size is one more hyperparameter to ablate</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>As the session says: the <i>baseline</i>, not the answer. Every serious model since 2023 starts here; the open V5 question is only what to add on top — latent compression, sparsity, or fixed-state layers — because head-sharing alone cannot make the line stop growing.</div>
+    </article>
+
+    <!-- 12 NTK -->
+    <article class="entry" id="m-ntk" style="--pin:var(--length)">
+      <div class="e-date"><span class="when">Jun 2023</span><span class="stamp s-length">length</span><a href="https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/" class="mono">Reddit · r/LocalLLaMA · u/bloc97 (no paper — and that is the point)</a></div>
+      <h3>NTK-aware RoPE scaling</h3>
+      <div class="alias">stretch the rotary base, not the positions — shipped as a forum post</div>
+      <div class="problem"><b>The problem at that moment</b>Llama weights were public, trained at 2–4K, and the community wanted 8K+ <i>that week</i>. Naive linear interpolation (squash all positions into the trained range) crushed the high-frequency rotations that encode local order, and needed fine-tuning to recover.</div>
+      <div class="mech"><p>Rescale RoPE's base θ so the stretch is spread <i>unevenly</i> across the spectrum: high-frequency pairs (local detail) barely change, low-frequency pairs (long range) absorb the interpolation. Three lines of code, no fine-tuning for modest extensions. Posted to Reddit in June 2023; inside Code Llama and Qwen within weeks; formally cited as prior work by the YaRN paper. The launch date is verified against the post itself and its citation trail — because there is no arXiv v1 to check.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Context extension with zero training, deployable in an afternoon</li><li>Respects the frequency structure linear interpolation ignored</li><li>Proof of the era's tempo: mechanism → production before any paper existed</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>One global rule still mis-serves parts of the spectrum (the "by-parts" corrections came later for a reason)</li><li>Perplexity cost grows with the scale factor; large extensions still want fine-tuning</li><li>An extension, not a capability: the model reads stretched angles it half-recognizes</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>You need 2–4× more context on an existing RoPE model today, with no training budget. Beyond that, use its formalized successor ↓.</div>
+    </article>
+
+    <!-- 13 YARN -->
+    <article class="entry" id="m-yarn" style="--pin:var(--length)">
+      <div class="e-date"><span class="when">31 Aug 2023</span><span class="stamp s-length">length</span><a href="https://arxiv.org/abs/2309.00071" class="mono">arXiv:2309.00071 · Peng, Quesnelle, Fan &amp; Shippole</a></div>
+      <h3>YaRN</h3>
+      <div class="alias">yet another RoPE extension — the one that became the standard recipe</div>
+      <div class="problem"><b>The problem at that moment</b>NTK-aware scaling stretched all frequencies with one formula, and the follow-up corrections were scattered across GitHub PRs and Reddit threads. The extension trick needed to become a method: principled, per-band, and cheap to fine-tune.</div>
+      <div class="mech"><p>Divide RoPE's frequency spectrum into bands by how many full rotations each completes in the trained context: high-frequency bands are left alone (local order is sacred), low-frequency bands are interpolated, the middle ramps between — plus a temperature tweak on attention logits. A short fine-tune (~0.1% of pretraining tokens, 10× less data and 2.5× fewer steps than prior methods) then teaches the model the new geometry: Llama-2 stretched to 128K.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>The best quality-per-training-token extension of its generation</li><li>Per-band treatment fixes NTK's uneven stretching in a principled way</li><li>Descendants ship inside Qwen and DeepSeek long-context variants to this day</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>Still an extension with a ceiling — 32× worked; nothing promises 320×</li><li>Needs a fine-tune (small, but not zero) and long documents to tune on</li><li>Stretched positions are coarser positions: fine discrimination at extreme range degrades</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Road 1 of Session 8's fork: train at an affordable length, then stretch. This is that road's best-documented public vehicle — and the published reference point for what V4's DroPE claims to beat or match.</div>
+    </article>
+
+    <!-- 14 SINKS -->
+    <article class="entry" id="m-sinks" style="--pin:var(--memory)">
+      <div class="e-date"><span class="when">29 Sep 2023</span><span class="stamp s-memory">memory</span><span class="stamp s-length">length</span><a href="https://arxiv.org/abs/2309.17453" class="mono">arXiv:2309.17453 · Xiao et al. (StreamingLLM)</a></div>
+      <h3>Attention sinks</h3>
+      <div class="alias">keep the first four tokens, and a sliding window stops collapsing</div>
+      <div class="problem"><b>The problem at that moment</b>Chatbots now ran for hours. Cache the newest w tokens and evict the rest — the obvious move — and perplexity <i>explodes</i> the moment the first tokens leave the cache. Why would the oldest, least relevant tokens matter most?</div>
+      <div class="mech"><p>Because softmax must sum to one: when a query needs nothing, the surplus probability has to land somewhere, and models learn to dump it on the always-visible initial tokens. Evict those and every distribution downstream deforms. The fix is almost comic: keep ~4 initial tokens (the "sinks") plus the sliding window — stable generation over 4M+ tokens, no fine-tuning. Deeper still: pre-train with a dedicated sink token and the pathology never forms.</p></div>
+      <div class="diag"><svg viewBox="0 0 340 58" width="340" aria-label="attention sink plus sliding window">
+        <g><rect x="12" y="20" width="14" height="18" rx="3" fill="#38618C"/><rect x="28" y="20" width="14" height="18" rx="3" fill="#38618C"/><rect x="44" y="20" width="14" height="18" rx="3" fill="#38618C" class="anim-pulse"/><rect x="60" y="20" width="14" height="18" rx="3" fill="#38618C"/></g>
+        <g fill="#DAD8CD"><rect x="82" y="24" width="130" height="10" rx="3"/></g>
+        <g fill="#4F7250" opacity=".6"><rect x="218" y="20" width="90" height="18" rx="3"/></g>
+        <rect x="312" y="18" width="14" height="22" rx="3" fill="#23261F"/>
+        <g font-family="IBM Plex Mono" font-size="8.5" fill="#6B6E63"><text x="14" y="52">sinks: kept</text><text x="120" y="52">evicted</text><text x="236" y="52">window: kept</text></g>
+      </svg></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Infinite streaming on a finite, fixed-size cache — no training required</li><li>Explains a real, previously mysterious failure (and why "just window it" broke)</li><li>Essentially free: four cache slots</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>Not long-context memory: the evicted middle is <i>gone</i> — ask about hour one at hour six and it cannot answer</li><li>A patch on softmax's bookkeeping, not a new capability</li><li>The sink phenomenon itself complicates other work (quantization outliers, sparsity budgets)</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Bounded-memory streaming chat where recency is what matters. Never confuse "runs forever" with "remembers everything" — the session's distinction between cache size and capability, in one mechanism.</div>
+    </article>
+
+    <div class="yr-mark" id="y2024">2024 — compress the cache itself; teach the state to forget</div>
+
+    <!-- 15 MLA -->
+    <article class="entry" id="m-mla" style="--pin:var(--memory)">
+      <div class="e-date"><span class="when">7 May 2024</span><span class="stamp s-memory">memory</span><a href="https://arxiv.org/abs/2405.04434" class="mono">arXiv:2405.04434 · DeepSeek-AI (DeepSeek-V2)</a></div>
+      <h3>Multi-head latent attention (MLA)</h3>
+      <div class="alias">stop sharing heads — compress the cache itself into a latent vector</div>
+      <div class="problem"><b>The problem at that moment</b>GQA's dial trades quality for cache along one axis: fewer heads. DeepSeek asked a different question: what if the per-token K/V record itself is low-rank — compressible without losing the heads at all?</div>
+      <div class="mech"><p>Project each token's K and V jointly into one small latent vector (~1/16 the size) and cache <i>only that</i>; up-project at read time — and fold ("absorb") the up-projections into the query/output matrices so decode never actually expands. One snag: RoPE's rotation does not commute through the compression, so a thin slice of dimensions is kept "decoupled," rotary and uncompressed, carrying position beside the latent. Result: 93.3% cache reduction vs. MHA with quality <i>above</i> MHA at scale — the rare trade with two wins. This is also why Session 8's DeepSeek lineage rotates only 64 dimensions: MLA made partial RoPE a necessity, not a quirk.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>~93% cache cut — an order of magnitude beyond GQA's 4×</li><li>Quality preserved (reported: improved) — heads stay distinct; only storage is compressed</li><li>Battle-proven at frontier scale: V2 → V3 → R1 all serve on it</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>Real complexity: joint compression, absorbed matrices, decoupled-RoPE bookkeeping</li><li>Retrofitting an MHA/GQA checkpoint is research, not a config flag</li><li>Cache still grows with T — the slope is tiny now, but the line has never once stopped climbing</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>When serving cost dominates and you control pretraining. For V5's decision board it is GQA's strongest rival on the head-layout axis — and the reason "8 KV heads, bf16, head_dim 128" is a yardstick to beat, not an assumption to inherit.</div>
+    </article>
+
+    <!-- 16 GATED DELTANET -->
+    <article class="entry" id="m-gdn" style="--pin:var(--memory)">
+      <div class="e-date"><span class="when">9 Dec 2024</span><span class="stamp s-memory">memory</span><span class="stamp s-compute">compute</span><a href="https://arxiv.org/abs/2412.06464" class="mono">arXiv:2412.06464 · Yang, Kautz &amp; Hatamizadeh</a></div>
+      <h3>Gated DeltaNet</h3>
+      <div class="alias">the delta rule learns when to forget — and finally trains fast on real hardware</div>
+      <div class="problem"><b>The problem at that moment</b>By late 2024 the fixed-state family had split into two camps with complementary flaws: Mamba2-style gating could <i>erase wholesale</i> but not edit precisely; DeltaNet could <i>edit precisely</i> but never let go. And the delta rule's read-before-write still trained awkwardly on GPUs.</div>
+      <div class="mech"><p>Compose them: a learned decay gate α scales the whole state (rapid forgetting when context shifts), then a delta-rule write lands the targeted correction — S ← α·S + β·(v − S·k)kᵀ — with a chunk-parallel algorithm that makes the recurrence train at modern-hardware speed. Beats both parents across language modelling, recall, and length extrapolation; the natural D-layer of 2025-era hybrid stacks (Qwen3-Next's linear layers, and the design point of LightningLM V4's DDDGDDDG motif — six of these, two sparse-attention G layers, per eight).</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>Editable <i>and</i> forgetful memory — the two update primitives a fixed state needs</li><li>O(1) decode state, O(T) sequence work, hardware-parallel training</li><li>The strongest evidence yet that linear layers can carry most of a serious model's depth</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>The state is still finite: compression, not recall — needles still slip</li><li>Hybrids remain necessary; even its own paper's best models interleave attention layers</li><li>The D:G ratio (V4 shipped 6:2 unablated) is an open experiment, not settled science</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>As the cheap majority of a hybrid depth schedule — process and combine everywhere, and let occasional exact-attention layers do the revisiting. Alone, only where lossy memory is genuinely acceptable.</div>
+    </article>
+
+    <div class="yr-mark" id="y2025">2025 — sparsity grows up: trainable, indexed, in production</div>
+
+    <!-- 17 NSA -->
+    <article class="entry" id="m-nsa" style="--pin:var(--compute)">
+      <div class="e-date"><span class="when">16 Feb 2025</span><span class="stamp s-compute">compute</span><a href="https://arxiv.org/abs/2502.11089" class="mono">arXiv:2502.11089 · Yuan et al. (DeepSeek)</a></div>
+      <h3>Native sparse attention (NSA)</h3>
+      <div class="alias">compress, select, slide — three reads, gated, and trained from token one</div>
+      <div class="problem"><b>The problem at that moment</b>2019-style sparsity was bolted on after dense pretraining, so the model never learned to live with it; and academic sparsity kept "saving" FLOPs while losing wall-clock to selection overhead — the top-k catch, still unpaid six years later.</div>
+      <div class="mech"><p>Give every query three parallel views of history — <b>compressed</b> block summaries (coarse global scan), <b>selected</b> top-k fine blocks (the summaries nominate where exact attention is worth spending), and a <b>sliding window</b> (recent detail) — combined by a learned gate. Block granularity is chosen <i>for</i> GPU tensor cores; the whole thing is differentiable and trained natively from step 0. Reported: quality at-or-above full attention with up to ~11× kernel speedups at 64K. This is Session 8's two-stage picture — fewer entries stored, fewer summaries read — as a full pretraining architecture.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>The selection mechanism is <i>learned during pretraining</i> — sparsity as habitat, not amputation</li><li>Hardware-aligned blocks convert theoretical savings into measured wall-clock (FlashAttention's lesson, absorbed)</li><li>Pays the top-k proposal cost with cheap summaries instead of full scoring</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>Block-level selection can bury token-level needles inside unselected blocks</li><li>Three branches + gate = real architectural surface area to tune and maintain</li><li>Commits you at pretraining time — this is not a retrofit</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Road 2 of the fork: building long natively, with the compute budget to pretrain your own architecture. For V5 it is the strongest published template for "sequence compression as the primary long-context lever."</div>
+    </article>
+
+    <!-- 18 DSA -->
+    <article class="entry" id="m-dsa" style="--pin:var(--compute)">
+      <div class="e-date"><span class="when">29 Sep 2025</span><span class="stamp s-compute">compute</span><a href="https://api-docs.deepseek.com/news/news250929/" class="mono">DeepSeek-V3.2-Exp release + tech report (repo PDF)</a> <a href="https://arxiv.org/abs/2512.02556" class="mono">· arXiv:2512.02556 (V3.2)</a></div>
+      <h3>DeepSeek sparse attention (DSA) — compressed &amp; sparse, as DeepSeek ships it</h3>
+      <div class="alias">a lightning indexer nominates; exact attention reads only the nominees; the API price halves</div>
+      <div class="problem"><b>The problem at that moment</b>NSA proved trainable sparsity at 64K. Production wanted it at frontier scale, on top of the existing V3.1 lineage (MLA and all), for real serving bills — where the metric is not FLOPs but the invoice.</div>
+      <div class="mech"><p>A tiny low-rank <b>lightning indexer</b> scores every past token against the current query — cheap enough to run densely — and only the top-k survivors receive full (MLA-based) attention. Fine-grained token selection rather than NSA's blocks, continued-trained from V3.1-Terminus with configurations deliberately aligned so the sparsity's effect is isolated. Benchmarks on par with the dense parent; long-context cost drops enough that the API price was cut by more than half on release day. The pros column, measured in money.</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys</h4><ul><li>O(L·k) attention at 128K with reported quality parity against its own dense twin — an unusually clean experiment</li><li>Token-granular selection (finer than blocks); stacks on MLA, so both bills are paid at once</li><li>Deployed, priced, and public — sparsity's first frontier-scale production receipt</li></ul></div>
+        <div class="con"><h4>What it gives up</h4><ul><li>The indexer is a single point of failure: a mis-ranked token is invisible to the expensive path</li><li>"Exp" is DeepSeek's own honesty marker: validated as <i>on par</i>, not better — parity is the claim</li><li>Indexer runs densely (O(L) per query) — cheap, but the quadratic ghost lingers in the proposal step</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>Serving-cost-dominated long-context inference at scale. The 2025 answer to the 2019 catch: the proposal step is finally cheaper than the thing it proposes.</div>
+    </article>
+
+    <!-- 19 DROPE -->
+    <article class="entry" id="m-drope" style="--pin:var(--length)">
+      <div class="e-date"><span class="when">course record · V4</span><span class="stamp s-length">length</span><span class="stamp" style="background:#E8E6DC;color:#6B6E63">evidence boundary</span><span class="mono" style="color:var(--faint)">LightningLM V4 cookbook (Session 8 §9; no public arXiv listing found)</span></div>
+      <h3>DroPE — positional recalibration before annealing</h3>
+      <div class="alias">how eight thousand became two hundred and fifty-six thousand</div>
+      <div class="problem"><b>The problem at that moment</b>V4 trained at 8K; the product target was 256K. Training every step at 256K was unaffordable; plain RoPE at 256K is <i>defined</i> but unlearned. Road 1, taken seriously: stretch, then let the model adapt while it still has training budget.</div>
+      <div class="mech"><p>What the available record establishes: V4 applied a positional recalibration called DroPE <b>before annealing</b> — while learning rate and training steps remained to absorb the new geometry — and reports 8K → 256K, a 32× extension. "Before annealing" is the load-bearing phrase: this is a training-process step, not an inference-time switch. What the record does <i>not</i> establish: the exact algorithm, or which rotary dimensions it modifies. Per this course's own submission standard, any more detailed mechanism is a hypothesis until checked against the reference implementation — so this card deliberately stops here rather than inventing one. (Rohan's Session 7 warning, applied to Rohan's own Session 8 material.)</p></div>
+      <div class="pc">
+        <div class="pro"><h4>What it buys (as reported)</h4><ul><li>32× context extension at a fraction of native-long training cost</li><li>Adaptation happens inside training (pre-anneal), unlike zero-shot NTK stretching</li><li>An existence proof for Road 1 at serious scale, in this course's own reference model</li></ul></div>
+        <div class="con"><h4>What it gives up / what is unproven</h4><ul><li>Mechanism undocumented in the available record — unverifiable beyond the reported numbers</li><li>One model, one procedure: 32× worked <i>there</i>; no promise transfers to 320× or to V5</li><li>All extension-road ceilings apply: competence at range is earned by evidence (RULER, needle, and beyond-needle evals), never by the formula existing</li></ul></div>
+      </div>
+      <div class="pick"><b>When you would pick it</b>When the V4 conditions hold: affordable short-context training, an anneal still ahead, and a target within a demonstrated extension factor. The V5 open question, verbatim from the session: extend again, or build long natively — and that is decided by an extension-factor study, not by this card.</div>
+    </article>
+
+    </div><!-- /tl -->
+  </div>
+</section>
+
+<!-- ================= Q2 SYNTHESIS ================= -->
+<section id="story">
+  <div class="wrap">
+    <div class="eyebrow">What the timeline actually shows</div>
+    <h2>Read the dates, and the field changes its mind in public</h2>
+    <p><b>The oscillation is real and visible only in date order.</b> 2017 wants <i>exactness</i> (all-pairs softmax). 2019 flinches at both bills — compute (sparse) and, astonishingly early, memory (MQA). 2020 splits the road: pay less (windows) or remember less (linear). 2021 repairs the two things the cost-cutting broke: memory that cannot revise (delta) and position that cannot travel (RoPE, ALiBi). 2022 interrupts with an engineer: the bill was memory <i>traffic</i> all along (FlashAttention). 2023 is the year of <i>length without retraining</i> — GQA pays the memory bill for the serving era while NTK, YaRN and sinks stretch and stabilize what already exists, because suddenly the weights were public and retraining was someone else's luxury. 2024 returns to memory, smarter: compress the cache itself (MLA), teach the state to forget (Gated DeltaNet). 2025's sparsity finally grows up — trainable, indexed, hardware-aligned, in production with a price tag (NSA → DSA).</p>
+    <p><b>Three patterns a list cannot show.</b> First: <i>solutions precede their demand.</i> MQA (2019) sat ignored until serving made its bill universal (2023); the delta rule (2021) waited for the hybrid era (2024) to matter. On a list these look misfiled; on a timeline they are early. Second: <i>nothing is deleted, everything is recombined.</i> DSA (2025) = top-k (2019) + a cheap indexer (the catch, finally paid) stacked on MLA (2024) which itself required partial RoPE (2021). The timeline is a dependency graph, and the arrows only point forward. Third: <i>the pendulum</i> — exactness → memory → length → memory → length → memory — swings because every payment on one bill exposes the other. Extrapolating the pendulum: the next swings are already visible as pressure, not prediction — selection quality (indexers that can defend what they drop), and state that survives the window (V4's Memory Stream is an opening bid).</p>
+    <div class="note"><b>The mechanism the session did not cover</b> (claimed for the additional points): <b>FlashAttention</b>, launched <span class="mono">27 May 2022</span>, Dao, Fu, Ermon, Rudra &amp; Ré, <a href="https://arxiv.org/abs/2205.14135" class="mono">arXiv:2205.14135</a> (v1 submission date from the arXiv listing). It belongs on this timeline precisely because it is <i>not</i> a new attention formula: it is the moment the field learned that the honest unit of cost is memory movement, not FLOPs — the frame every "hardware-aligned" mechanism after it (NSA's blocks, DSA's kernel-friendly indexer, V4's kernel-constrained budget of 256) silently assumes.</div>
+    <div class="note warn"><b>On dates, honestly.</b> Every date above is the arXiv <b>v1 submission date</b> from the paper's own listing, except: NTK-aware scaling (a Reddit post, June 2023 — verified via the post and its formal citation in the YaRN paper), DSA (a model release, 29 Sep 2025, verified against DeepSeek's release note; the V3.2 arXiv paper followed in Dec 2025), and DroPE (course record only; evidence boundary stated on the card). Where a mechanism has both a paper and a famous later model (e.g. sliding window: Longformer 2020 vs. Mistral 2023), the timeline uses the mechanism's launch, not its most famous deployment — the assignment asks when the idea appeared, not when it got popular.</div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources">
+  <div class="wrap">
+    <div class="eyebrow">Sources ledger · one line per date</div>
+    <h2>Every date, and where it was checked</h2>
+    <div class="readout" style="margin-top:18px" id="src-list"></div>
+    <p style="margin-top:18px;font-size:.92rem">The same table ships machine-readable as <code>dates.json</code> in the repo, and in the README — because a date that cannot be re-derived from a shipped artifact does not belong in the submission.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:var(--ink)">The Price of Attention</b> · EAG V5 · Session 8 assignment · built as one continuous chapter with <a href="https://gaurav-eagv5-s3.netlify.app/">S3 · Akshara-40B corpus plan</a>, S4 · Shuddhi, S5 · Mishran, S6 · Pravaah, S7 · Ananta.</p>
+    <p class="mono" style="margin-top:14px">A mechanism written down with only pros has not been understood. Every card above pays for its pros in the column beside them.</p>
+  </div>
+</footer>
+
+<script>
+/* ============ data: mechanisms (drives scrubber + sources ledger) ============ */
+const MECHS=[
+ {id:"m-learned",n:"learned pos",d:"8 May 2017",bill:"position",src:"arXiv:1705.03122 v1 listing — Gehring et al., Convolutional Sequence to Sequence Learning",url:"https://arxiv.org/abs/1705.03122"},
+ {id:"m-sdpa",n:"scaled dot-product + sinusoidal",d:"12 Jun 2017",bill:"compute",src:"arXiv:1706.03762 v1 listing — Vaswani et al., Attention Is All You Need",url:"https://arxiv.org/abs/1706.03762"},
+ {id:"m-sparse",n:"sparse / top-k",d:"23 Apr 2019",bill:"compute",src:"arXiv:1904.10509 v1 listing — Child et al., Generating Long Sequences with Sparse Transformers",url:"https://arxiv.org/abs/1904.10509"},
+ {id:"m-mqa",n:"MQA",d:"6 Nov 2019",bill:"memory",src:"arXiv:1911.02150 v1 listing — Shazeer, Fast Transformer Decoding",url:"https://arxiv.org/abs/1911.02150"},
+ {id:"m-window",n:"sliding window",d:"10 Apr 2020",bill:"compute",src:"arXiv:2004.05150 v1 listing — Beltagy et al., Longformer",url:"https://arxiv.org/abs/2004.05150"},
+ {id:"m-linear",n:"linear attention",d:"29 Jun 2020",bill:"memory",src:"arXiv:2006.16236 v1 listing — Katharopoulos et al., Transformers are RNNs",url:"https://arxiv.org/abs/2006.16236"},
+ {id:"m-delta",n:"delta rule",d:"22 Feb 2021",bill:"memory",src:"arXiv:2102.11174 v1 listing — Schlag, Irie & Schmidhuber, Linear Transformers Are Secretly Fast Weight Programmers",url:"https://arxiv.org/abs/2102.11174"},
+ {id:"m-rope",n:"RoPE",d:"20 Apr 2021",bill:"position",src:"arXiv:2104.09864 v1 listing — Su et al., RoFormer",url:"https://arxiv.org/abs/2104.09864"},
+ {id:"m-alibi",n:"ALiBi",d:"27 Aug 2021",bill:"length",src:"arXiv:2108.12409 v1 listing — Press, Smith & Lewis, Train Short, Test Long",url:"https://arxiv.org/abs/2108.12409"},
+ {id:"m-flash",n:"FlashAttention ★",d:"27 May 2022",bill:"compute",src:"arXiv:2205.14135 v1 listing — Dao et al., FlashAttention (bonus mechanism, not covered in session)",url:"https://arxiv.org/abs/2205.14135"},
+ {id:"m-gqa",n:"GQA",d:"22 May 2023",bill:"memory",src:"arXiv:2305.13245 v1 listing — Ainslie et al., GQA",url:"https://arxiv.org/abs/2305.13245"},
+ {id:"m-ntk",n:"NTK-aware",d:"Jun 2023",bill:"length",src:"Reddit r/LocalLLaMA post by u/bloc97 (no paper); date verified via the post and its citation as prior work in the YaRN paper",url:"https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/"},
+ {id:"m-yarn",n:"YaRN",d:"31 Aug 2023",bill:"length",src:"arXiv:2309.00071 v1 listing — Peng et al., YaRN",url:"https://arxiv.org/abs/2309.00071"},
+ {id:"m-sinks",n:"attention sinks",d:"29 Sep 2023",bill:"memory",src:"arXiv:2309.17453 v1 listing — Xiao et al., Efficient Streaming Language Models with Attention Sinks",url:"https://arxiv.org/abs/2309.17453"},
+ {id:"m-mla",n:"MLA",d:"7 May 2024",bill:"memory",src:"arXiv:2405.04434 v1 listing — DeepSeek-AI, DeepSeek-V2",url:"https://arxiv.org/abs/2405.04434"},
+ {id:"m-gdn",n:"Gated DeltaNet",d:"9 Dec 2024",bill:"memory",src:"arXiv:2412.06464 v1 listing — Yang, Kautz & Hatamizadeh, Gated Delta Networks",url:"https://arxiv.org/abs/2412.06464"},
+ {id:"m-nsa",n:"NSA",d:"16 Feb 2025",bill:"compute",src:"arXiv:2502.11089 v1 listing — Yuan et al., Native Sparse Attention",url:"https://arxiv.org/abs/2502.11089"},
+ {id:"m-dsa",n:"DSA",d:"29 Sep 2025",bill:"compute",src:"DeepSeek-V3.2-Exp release note (api-docs.deepseek.com, 29 Sep 2025) + tech report in the official repo; V3.2 paper arXiv:2512.02556 followed Dec 2025",url:"https://api-docs.deepseek.com/news/news250929/"},
+ {id:"m-drope",n:"DroPE",d:"V4 record",bill:"length",src:"LightningLM V4 cookbook via EAG V5 Session 8 §9 — course record only; algorithm not in the available record (evidence boundary on the card)",url:"#m-drope"}
+];
+const BILLC={compute:"#A8502F",memory:"#38618C",length:"#4F7250",position:"#7A4E73"};
+
+/* ============ scrubber ============ */
+(function(){
+  const box=document.getElementById("scrub");let lastYr="";
+  MECHS.forEach(m=>{
+    const yr=m.d.match(/\d{4}/);
+    if(yr&&yr[0]!==lastYr){lastYr=yr[0];const y=document.createElement("span");y.className="scrub-yr";y.textContent=yr[0];box.appendChild(y);}
+    const b=document.createElement("button");b.className="scrub-btn";b.dataset.target=m.id;
+    b.innerHTML='<i class="dot" style="background:'+BILLC[m.bill]+'"></i>'+m.n;
+    b.onclick=()=>document.getElementById(m.id).scrollIntoView({behavior:"smooth",block:"start"});
+    box.appendChild(b);
+  });
+  if(typeof IntersectionObserver==="undefined")return;
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+    document.querySelectorAll(".scrub-btn").forEach(x=>x.classList.toggle("active",x.dataset.target===e.target.id));
+    const a=document.querySelector(".scrub-btn.active");if(a)a.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+  }})},{rootMargin:"-15% 0px -70% 0px"});
+  MECHS.forEach(m=>{const el=document.getElementById(m.id);if(el)obs.observe(el);});
+})();
+
+/* ============ sources ledger ============ */
+document.getElementById("src-list").innerHTML=MECHS.map(m=>
+ '<div style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed var(--line2)"><span style="min-width:110px;font-weight:600">'+m.d+'</span><span style="min-width:150px;color:'+BILLC[m.bill]+'">'+m.n+'</span><span style="flex:1;color:var(--faint)"><a href="'+m.url+'">'+m.src+'</a></span></div>').join("");
+
+/* ============ W1: standard attention ============ */
+(function(){
+  const toks=["The","cat","sat","on","the","mat"];
+  // tiny fixed 4-d embeddings (content-only; repeated "the" gets same vector on purpose)
+  const E={The:[.9,.1,.2,.05],cat:[.2,.95,.1,.3],sat:[.15,.5,.9,.2],on:[.05,.1,.3,.85],the:[.9,.1,.2,.05],mat:[.3,.75,.2,.5]};
+  const V=toks.map((t,i)=>E[t].map((x,d)=>x+ i*0.02*((d%2)?1:-1))); // slight per-position tint for values only
+  let sel=2, scale=1, mask=1;
+  const tokRow=document.getElementById("attn-toks");
+  toks.forEach((t,i)=>{const b=document.createElement("button");b.className="tok"+(i===sel?" sel":"");b.textContent=t;
+    b.onclick=()=>{sel=i;[...tokRow.children].forEach((c,j)=>c.classList.toggle("sel",j===sel));draw();};tokRow.appendChild(b);});
+  document.getElementById("attn-temp").oninput=e=>{scale=+e.target.value;document.getElementById("attn-temp-o").textContent=scale.toFixed(1);draw();};
+  document.getElementById("attn-mask").onclick=e=>{const b=e.target.closest("button");if(!b)return;mask=+b.dataset.v;
+    [...e.currentTarget.children].forEach(x=>x.classList.toggle("on",+x.dataset.v===mask));draw();};
+  function softmaxRow(i){
+    const q=E[toks[i]];
+    let sc=toks.map((t,j)=>{ if(mask&&j>i) return -1e9;
+      const k=E[t]; return scale*q.reduce((s,x,d)=>s+x*k[d],0)*2.2; });
+    const mx=Math.max(...sc); const ex=sc.map(s=>Math.exp(s-mx)); const Z=ex.reduce((a,b)=>a+b,0);
+    return ex.map(x=>x/Z);
+  }
+  function draw(){
+    const heat=document.getElementById("attn-heat");heat.innerHTML="";
+    heat.appendChild(cell("",""));toks.forEach(t=>heat.appendChild(cell(t,"hd")));
+    for(let i=0;i<6;i++){heat.appendChild(cell(toks[i],"hd"));
+      const w=softmaxRow(i);
+      w.forEach((v,j)=>{const c=cell(v>0.005?v.toFixed(2).slice(1):"·","");
+        const col=(i===sel)?"168,80,47":"56,97,140";
+        c.style.background="rgba("+col+","+(v*0.92+0.03)+")";
+        if(mask&&i<j)c.style.background="repeating-linear-gradient(45deg,#E4E2D9,#E4E2D9 3px,#DAD8CD 3px,#DAD8CD 6px)";
+        heat.appendChild(c);});
+    }
+    const bars=document.getElementById("attn-bars");bars.innerHTML="";
+    softmaxRow(sel).forEach((v,j)=>{const w=document.createElement("div");w.className="bar-w";
+      const b=document.createElement("div");b.className="bar";b.style.height=(v*100)+"%";b.style.background="var(--compute)";
+      const l=document.createElement("div");l.className="bar-l";l.textContent=toks[j];w.appendChild(b);w.appendChild(l);bars.appendChild(w);});
+    document.getElementById("attn-bars-cap").textContent='attention weights when "'+toks[sel]+'" is the query'+(mask?"":" — mask off: future tokens now receive weight");
+  }
+  function cell(txt,cls){const d=document.createElement("div");d.className="cell "+cls;d.textContent=txt;return d;}
+  draw();
+})();
+
+/* ============ W2: two bills ============ */
+(function(){
+  const fmt=n=>{ if(n>=1e12)return (n/1e12).toFixed(1)+" T"; if(n>=1e9)return (n/1e9).toFixed(1)+" B"; if(n>=1e6)return (n/1e6).toFixed(1)+" M"; if(n>=1e3)return (n/1e3).toFixed(1)+" K"; return Math.round(n);};
+  const el=document.getElementById("bill-t"),o=document.getElementById("bill-t-o"),out=document.getElementById("bill-read");
+  function draw(){
+    const T=Math.round(Math.pow(2,+el.value)); o.textContent=T.toLocaleString();
+    const scores=T*T; const cacheGB=2*48*8*128*T*2/1e9;
+    out.innerHTML='<b style="color:var(--compute)">compute bill</b> · pairwise scores ≈ T² = <b>'+fmt(scores)+'</b> comparisons per layer<br>'+
+      '<b style="color:var(--memory)">memory bill</b> · KV cache (48L · 8 KV heads · d128 · bf16) ≈ <b>'+cacheGB.toFixed(cacheGB<10?2:1)+' GB</b> per conversation — grows ∝ T, and is <i>private to each user</i>';
+  }
+  el.oninput=draw;draw();
+})();
+
+/* ============ W3: top-k ============ */
+(function(){
+  const scores=[7.1,2.2,5.6,1.1,6.4,0.7,3.9,4.8,1.8,2.9,0.4,5.1];
+  const el=document.getElementById("topk-k"),o=document.getElementById("topk-k-o");
+  function draw(){
+    const k=+el.value;o.textContent=k;
+    const order=[...scores.keys()].sort((a,b)=>scores[b]-scores[a]);const keep=new Set(order.slice(0,k));
+    const kept=order.slice(0,k).map(i=>scores[i]);const mx=Math.max(...kept);
+    const ex=scores.map((s,i)=>keep.has(i)?Math.exp(s-mx):0);const Z=ex.reduce((a,b)=>a+b,0);
+    const bars=document.getElementById("topk-bars");bars.innerHTML="";
+    scores.forEach((s,i)=>{const w=document.createElement("div");w.className="bar-w";
+      const b=document.createElement("div");b.className="bar";
+      b.style.height=(keep.has(i)?(ex[i]/Z*100):(s/7.1*22))+"%";
+      b.style.background=keep.has(i)?"var(--length)":"var(--line)";
+      const l=document.createElement("div");l.className="bar-l";l.textContent="k"+i;
+      w.appendChild(b);w.appendChild(l);bars.appendChild(w);});
+    document.getElementById("topk-read").innerHTML=
+      'values read by expensive attention: <b>'+k+' of 12</b> — falls with k · scores computed to <i>find</i> the top-k (naïve): <b style="color:var(--compute)">12 of 12, always</b>. That fixed proposal cost is the catch; NSA/DSA exist to make it cheap.';
+  }
+  el.oninput=draw;draw();
+})();
+
+/* ============ W4: RoPE ============ */
+(function(){
+  const svg=document.getElementById("rope-svg"),read=document.getElementById("rope-read");
+  const gEl=document.getElementById("rope-gap"),sEl=document.getElementById("rope-shift");
+  let on=1;const th=2*Math.PI/28; // rotation per step
+  document.getElementById("rope-tog").onclick=e=>{const b=e.target.closest("button");if(!b)return;on=+b.dataset.v;
+    [...e.currentTarget.children].forEach(x=>x.classList.toggle("on",+x.dataset.v===on));draw();};
+  gEl.oninput=draw;sEl.oninput=draw;
+  function arrow(a,color,r){const x=75+r*Math.cos(-a),y=75+r*Math.sin(-a);
+    return '<line x1="75" y1="75" x2="'+x+'" y2="'+y+'" stroke="'+color+'" stroke-width="3" stroke-linecap="round"/><circle cx="'+x+'" cy="'+y+'" r="4.5" fill="'+color+'"/>';}
+  function draw(){
+    const gap=+gEl.value,shift=+sEl.value;
+    document.getElementById("rope-gap-o").textContent=gap;document.getElementById("rope-shift-o").textContent="+"+shift;
+    const i=shift, j=shift+gap;
+    const aQ=on? i*th : 0, aK=on? j*th : 0;
+    const rel=aK-aQ;
+    const dot=Math.cos(rel).toFixed(3);
+    svg.innerHTML='<circle cx="75" cy="75" r="58" fill="none" stroke="#DAD8CD" stroke-width="1.5"/>'+
+      '<circle cx="75" cy="75" r="3" fill="#6B6E63"/>'+arrow(aQ,"#A8502F",56)+arrow(aK,"#38618C",44)+
+      '<text x="75" y="145" font-family="IBM Plex Mono" font-size="8.5" fill="#6B6E63" text-anchor="middle">q (rust) · k (slate)</text>';
+    read.innerHTML= on
+      ? 'query at pos <b>'+i+'</b> rotated '+ (i)+'θ · key at pos <b>'+j+'</b> rotated '+(j)+'θ<br>relative angle = <b>(j−i)θ = '+gap+'θ</b> · positional score factor cos((j−i)θ) = <b>'+dot+'</b><br><span style="color:var(--faint)">drag "shift both": positions change, the angle between the arrows — and the score — does not.</span>'
+      : 'RoPE off: identical content ⇒ identical vectors at every position.<br>positional score factor = <b>1.000</b> regardless of gap — the dot product is <b style="color:var(--compute)">blind to distance</b>. Turn RoPE on.';
+  }
+  draw();
+})();
+
+/* ============ W5: cache calculator (MHA/GQA/MQA/MLA) ============ */
+(function(){
+  const tEl=document.getElementById("cache-t"),bEl=document.getElementById("cache-b");
+  const L=48,D=128,BYTES=2;
+  const arms=[{n:"MHA",kv:32,c:"#A8502F"},{n:"GQA-8",kv:8,c:"#38618C"},{n:"GQA-2",kv:2,c:"#4F7250"},{n:"MQA",kv:1,c:"#7A4E73"},{n:"MLA",kv:null,c:"#23261F"}]; // MLA: 576 latent dims/token/layer
+  function gb(kv,T,B){ const perTok = kv===null ? 576 : 2*kv*D; return L*perTok*T*B*BYTES/1e9; }
+  const fmtT=v=>{const T=Math.round(Math.pow(2,v));return T>=1048576?(T/1048576)+"M":T>=1024?(T/1024)+"K":T;};
+  function draw(){
+    const T=Math.pow(2,+tEl.value),B=Math.pow(2,+bEl.value);
+    document.getElementById("cache-t-o").textContent=fmtT(+tEl.value);
+    document.getElementById("cache-b-o").textContent=B;
+    const vals=arms.map(a=>gb(a.kv,T,B));const mx=Math.max(...vals);
+    const bars=document.getElementById("cache-bars");bars.innerHTML="";
+    arms.forEach((a,i)=>{const w=document.createElement("div");w.className="bar-w";
+      const b=document.createElement("div");b.className="bar";b.style.height=Math.max(2,vals[i]/mx*100)+"%";b.style.background=a.c;
+      const l=document.createElement("div");l.className="bar-l";l.textContent=a.n;
+      w.appendChild(b);w.appendChild(l);bars.appendChild(w);});
+    document.getElementById("cache-read").innerHTML=
+      'cache = 2 × layers × kv_heads × head_dim × T × users × bytes &nbsp;·&nbsp; '+
+      arms.map((a,i)=>'<b style="color:'+a.c+'">'+a.n+'</b> '+(vals[i]>=1?vals[i].toFixed(1)+' GB':(vals[i]*1000).toFixed(0)+' MB')).join(' · ')+
+      '<br><span style="color:var(--faint)">MLA caches a 576-dim latent per token per layer (DeepSeek-V2 numbers) instead of full K/V. Every arm still grows with T — sharing and compression change the slope, never the direction.</span>';
+  }
+  tEl.oninput=draw;bEl.oninput=draw;draw();
+})();
+</script>
+</body>
+</html>
