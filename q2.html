@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q2 · What the timeline shows — The Price of Attention</title>
+<meta name="description" content="EAG V5 · Session 8 · Question 2: what the chronological timeline of attention mechanisms reveals, and a mechanism the session did not cover, with verified date and source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECEAE3; --paper2:#E4E2D9; --card:#F2F0EA; --ink:#23261F; --faint:#6B6E63;
+  --line:#C8C6BA; --line2:#DAD8CD;
+  --compute:#A8502F; --memory:#38618C; --length:#4F7250; --position:#7A4E73;
+  --compute-bg:#F0E2DA; --memory-bg:#DDE5EE; --length-bg:#DFE8DF; --position-bg:#EAE0E8;
+  --mono:'IBM Plex Mono',monospace; --serif:'Newsreader',serif; --disp:'Fraunces',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18.5px;line-height:1.66}
+::selection{background:var(--compute);color:#fff}
+a{color:var(--memory);text-decoration:none;border-bottom:1px solid var(--line)}
+a:hover{border-bottom-color:var(--memory)}
+a:focus-visible{outline:2.5px solid var(--compute);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:0 22px}
+h1,h2{font-family:var(--disp);font-weight:600;line-height:1.16}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+header{padding:70px 0 30px;border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(2rem,5.5vw,3.1rem);font-weight:700;letter-spacing:-.015em;margin:14px 0 16px}
+header h1 em{font-style:italic;font-weight:300}
+header .lede{font-size:1.08rem;color:#3a3d34;max-width:42em}
+.backlink{font-family:var(--mono);font-size:.76rem;margin-top:22px}
+section{padding:48px 0}
+section+section{border-top:1px solid var(--line2)}
+h2{font-size:clamp(1.4rem,3.2vw,1.9rem);margin:8px 0 18px}
+p+p{margin-top:15px}
+b{font-weight:600}
+.pendulum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:26px 0;font-family:var(--mono);font-size:.74rem}
+.pend{padding:5px 11px;border-radius:99px;font-weight:600}
+.p-compute{background:var(--compute-bg);color:var(--compute)}
+.p-memory{background:var(--memory-bg);color:var(--memory)}
+.p-length{background:var(--length-bg);color:var(--length)}
+.p-position{background:var(--position-bg);color:var(--position)}
+.p-arrow{color:var(--faint)}
+.pattern{background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:18px 20px;margin:16px 0}
+.pattern b.pn{font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;color:var(--compute);display:block;margin-bottom:7px}
+.pattern p{font-size:.97rem}
+.bonus{background:var(--card);border:1.5px solid var(--compute);border-radius:10px;padding:24px;margin:24px 0}
+.bonus .e-date{font-family:var(--mono);font-size:.76rem;color:var(--faint);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+.bonus .e-date .when{color:var(--ink);font-weight:600}
+.stamp{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;font-weight:600}
+.s-compute{background:var(--compute-bg);color:var(--compute)}
+.s-bonus{background:#E8E6DC;color:#6B6E63}
+.bonus h2{margin-top:0}
+.bonus p{font-size:.98rem}
+.note{background:var(--paper2);border-left:3px solid var(--faint);padding:14px 18px;margin:22px 0;font-size:.93rem}
+footer{border-top:1px solid var(--line);padding:38px 0 64px;font-size:.9rem;color:var(--faint)}
+footer .mono{font-size:.72rem;line-height:2}
+@media (max-width:640px){body{font-size:16.5px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">EAG V5 · Session 8 · Assignment · Question 2</div>
+    <h1>What the timeline <em>shows</em></h1>
+    <p class="lede">The written answer to Q2, standing beside <a href="./index.html">the app itself</a>: what appears when every attention mechanism is placed in verified launch order — and one mechanism the session did not cover, with its date and source.</p>
+    <div class="backlink">↳ the full interactive timeline: <a href="./index.html">The Price of Attention</a></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Part one</div>
+    <h2>Read in launch order, the field changes its mind in public</h2>
+    <p>Vanilla attention (Jun 2017) was never wrong — it was <b>expensive</b>, and every mechanism since is somebody looking at one of two bills and trying to pay less: <b style="color:var(--compute)">compute</b> (T² pairwise scores) or <b style="color:var(--memory)">memory</b> (a KV cache that grows with every token, per user), with two recurring interruptions — <b style="color:var(--position)">position</b> and <b style="color:var(--length)">length</b>.</p>
+    <p>The dates make the oscillation visible. <b>2017</b> buys exactness. <b>2019</b> flinches at both bills — sparse attention for compute, MQA for memory. <b>2020</b> splits the road: pay less (sliding window) or remember less (linear attention). <b>2021</b> repairs what the cost-cutting broke — memory that cannot revise (delta rule) and position that cannot travel (RoPE, ALiBi). <b>2022</b> interrupts with an engineer (below). <b>2023</b> is the year of length-without-retraining: GQA pays the serving-era memory bill while NTK-aware, YaRN and attention sinks stretch and stabilize <i>existing public weights</i> — because suddenly the weights were public and retraining was someone else's luxury. <b>2024</b> returns to memory, smarter: MLA compresses the cache itself; Gated DeltaNet teaches the fixed state to forget. <b>2025</b> is sparsity grown up — trainable, indexed, hardware-aligned, in production with a price tag (NSA → DSA).</p>
+    <div class="pendulum" aria-label="the pendulum of the field's priorities">
+      <span class="pend p-compute">exactness · 2017</span><span class="p-arrow">→</span>
+      <span class="pend p-memory">memory · 2019</span><span class="p-arrow">→</span>
+      <span class="pend p-compute">compute · 2020</span><span class="p-arrow">→</span>
+      <span class="pend p-position">position · 2021</span><span class="p-arrow">→</span>
+      <span class="pend p-length">length · 2023</span><span class="p-arrow">→</span>
+      <span class="pend p-memory">memory · 2024</span><span class="p-arrow">→</span>
+      <span class="pend p-compute">compute · 2025</span>
+    </div>
+    <p><b>Three patterns only chronological order reveals:</b></p>
+    <div class="pattern"><b class="pn">Pattern 1 · Solutions precede their demand</b><p>MQA launched November 2019 and was ignored for ~3 years, until mass serving made its bill universal in 2023. The delta rule (2021) waited for the hybrid era (2024) to matter. On a taxonomy these look misfiled; on a timeline they are simply early.</p></div>
+    <div class="pattern"><b class="pn">Pattern 2 · Nothing is deleted, everything is recombined</b><p>DSA (2025) = top-k selection (2019) + a finally-cheap proposal step, stacked on MLA (2024), which itself forced partial RoPE (2021). The timeline is a dependency graph whose arrows only point forward.</p></div>
+    <div class="pattern"><b class="pn">Pattern 3 · The pendulum</b><p>Exactness → memory → length → memory. It swings because every payment on one bill exposes the other — and there is no reason to believe it has stopped.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Part two · a mechanism the session did not cover</div>
+    <div class="bonus">
+      <div class="e-date"><span class="when">27 May 2022</span><span class="stamp s-compute">compute</span><span class="stamp s-bonus">not covered in session</span><a href="https://arxiv.org/abs/2205.14135" class="mono">arXiv:2205.14135 · Dao, Fu, Ermon, Rudra &amp; Ré</a></div>
+      <h2>FlashAttention</h2>
+      <p>Date basis: the <b>v1 submission date on the arXiv listing itself</b>. It belongs on this timeline precisely because it is <i>not</i> a new attention formula: it tiles Q, K and V into SRAM-sized blocks and computes softmax <i>online</i> — running max, running sum, block by block — never materializing the N×N score matrix at all. Same exact answer, 2–4× faster wall-clock, activation memory O(T) instead of O(T²).</p>
+      <p>Its historical significance: in 2022 the field's best answer to the compute bill was <b>an engineer, not a mathematician</b>. It revealed that exact attention was bound by memory <i>traffic</i>, not FLOPs; it deferred the need for approximations by years (32K–128K dense contexts became feasible); and it set the frame — count memory movement, not operations — that every later "hardware-aligned" mechanism silently assumes: NSA's tensor-core blocks, DSA's kernel-friendly indexer, V4's kernel-constrained sparsity budget of 256.</p>
+      <p>The honest limitation, stated as on every card in the app: it changes the constant, not the exponent. At a million tokens, the T² bill still comes due.</p>
+    </div>
+    <div class="note"><b>On the date, honestly.</b> Every date on this page and in the app was verified against its primary source during the build — arXiv v1 submission dates from the papers' own listings, the release note for DSA, the original Reddit post for NTK-aware scaling. The full table ships in the repo as <span class="mono">README.md</span> and machine-readable <span class="mono">dates.json</span>.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:var(--ink)">Q2 · The Price of Attention</b> · EAG V5 · Session 8</p>
+    <p class="mono" style="margin-top:12px"><a href="./index.html">interactive timeline</a> · <a href="https://github.com/gaurkhare/gaurav-eagv5-s8">github.com/gaurkhare/gaurav-eagv5-s8</a> · dates verified 17 Aug 2026</p>
+  </div>
+</footer>
+</body>
+</html>
